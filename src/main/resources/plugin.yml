@@ -1,0 +1,34 @@
+name: QrLogin
+version: ${project.version}
+main: dev.chanhne.qrlogin.QrLoginPlugin
+api-version: "1.13"
+folia-supported: true
+author: chanhne
+softdepend: [AuthMe, floodgate]
+commands:
+  qrlogin:
+    description: Show a QR code to log in with your passkey (admins - doctor, reload)
+    usage: /qrlogin [help|doctor|reload]
+    permission: qrlogin.use
+  passkey:
+    description: Manage your passkeys
+    usage: /passkey register | list | remove <number|all> | help
+    permission: qrlogin.use
+  passkeyadmin:
+    description: Staff tools for passkeys and pending QR logins
+    usage: /passkeyadmin <list|remove|info|sessions|cancel|stats|audit|help>
+    aliases: [pka]
+    permission: qrlogin.admin
+permissions:
+  qrlogin.use:
+    description: Use /qrlogin and /passkey
+    default: true
+  qrlogin.admin:
+    description: Use /passkeyadmin, /qrlogin doctor and /qrlogin reload
+    default: op
+  qrlogin.alerts:
+    description: Get failed-login and suspicious-event alerts in chat
+    default: op
+  qrlogin.require:
+    description: Players with this permission are reminded to add a passkey after they log in
+    default: false

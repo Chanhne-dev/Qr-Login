@@ -1,22 +1,23 @@
-# ==============================
-# Maven / Java
-# ==============================
+# build output
 target/
 *.class
 *.jar
-*.war
-*.ear
-*.log
 
-# ==============================
 # IDE
-# ==============================
-
-# VS Code
+.idea/
+*.iml
 .vscode/
+.classpath
+.project
+.settings/
 
-# ==============================
-# Test / Coverage
-# ==============================
-.github/
-docs/
+# files a test server creates next to the plugin
+*.db
+*.db-wal
+*.db-shm
+audit.log
+audit.log.1
+
+# OS
+.DS_Store
+Thumbs.db

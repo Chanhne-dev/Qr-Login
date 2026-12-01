@@ -1,0 +1,4 @@
+This plugin bundles the "QR Code generator library" (Java) by Project Nayuki,
+MIT License, https://www.nayuki.io/page/qr-code-generator-library
+Sources are under src/main/java/dev/chanhne/qrlogin/libs/qrcodegen with the
+original license headers kept and only the package name changed.

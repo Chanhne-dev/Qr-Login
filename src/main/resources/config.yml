@@ -1,0 +1,88 @@
+# Name shown on the phone page and in alerts.
+server-name: "My Minecraft Server"
+
+# Language of the in-game texts and the phone pages: en or vi. The files are in plugins/QrLogin/lang/
+# and can be edited or copied (e.g. fr.yml, then language: "fr"). Run /qrlogin reload after editing.
+language: "en"
+
+# ---------------------------------------------------------------------------------------
+# Web page for the phone (QR login). Passkeys need a public HTTPS address on a domain name:
+# plain http:// and bare IP addresses do not work (http://localhost only for testing).
+# Pick the setup that matches where your server runs:
+#
+# A) VPS / dedicated server / your own machine (you can run a reverse proxy or a tunnel)
+#      public-url:          "https://login.mydomain.com"
+#      bind-host:           "127.0.0.1"   # only the proxy / tunnel on this machine can reach it
+#      port:                8765
+#      trust-forwarded-for: true          # Caddy, nginx, Cloudflare Tunnel set X-Forwarded-For
+#    Put Caddy, nginx or a Cloudflare Tunnel in front, forwarding https://login.mydomain.com
+#    to 127.0.0.1:8765 (see README, "Setup A").
+#
+# B) Shared Minecraft hosting (Pterodactyl and similar: no root, no proxy), with Cloudflare
+#    You need one EXTRA port from the host (e.g. 25580) and a domain on Cloudflare.
+#      public-url:          "https://login.mydomain.com"
+#      bind-host:           "0.0.0.0"     # 127.0.0.1 is not reachable from outside the container
+#      port:                25580         # the extra port your host gave you
+#      trust-forwarded-for: true
+#    In Cloudflare: proxied A record -> host IP, SSL/TLS mode "Flexible", and an Origin Rule
+#    rewriting the destination port to the same number (see README, "Setup B").
+#    Trade-offs: Cloudflare -> host is plain HTTP, and the port is reachable directly.
+#
+# C) Shared hosting with an extra port and your own certificate (no Cloudflare): turn on web.tls
+#    below and point public-url at the port: "https://login.mydomain.com:25580"
+#    (DNS A record -> host IP, not proxied). See README, "Setup C".
+#
+# No extra port and no way to run a tunnel: this plugin cannot serve the page on that host.
+#
+# Passkeys are bound to the domain in public-url: changing it later invalidates them all.
+# Keep the URL short, it is encoded in the QR code. Run /qrlogin doctor to test the setup.
+# ---------------------------------------------------------------------------------------
+web:
+  public-url: ""
+  bind-host: "127.0.0.1"
+  port: 8765
+  # Worker threads for the web server.
+  threads: 8
+  # Only true when a proxy / tunnel / Cloudflare in front sets X-Forwarded-For. It is used for
+  # rate limiting; with it on, anyone who can reach the port directly could fake their IP.
+  trust-forwarded-for: false
+  # Built-in HTTPS (setup C). Files are PEM: certificate chain (fullchain.pem) and an unencrypted
+  # PKCS#8 key ("BEGIN PRIVATE KEY"; convert with: openssl pkcs8 -topk8 -nocrypt -in privkey.pem -out privkey-pkcs8.pem).
+  # Relative paths are inside plugins/QrLogin. A renewed certificate is picked up within 6 hours.
+  tls:
+    enabled: false
+    cert-file: "tls/fullchain.pem"
+    key-file: "tls/privkey.pem"
+
+database:
+  type: "sqlite"           # sqlite (default) or mysql
+  file: "passkeys.db"      # SQLite file inside the plugin folder
+  # MySQL / MariaDB for networks of several servers sharing the same passkeys (not tested yet).
+  mysql:
+    host: "localhost"
+    port: 3306
+    name: "qrlogin"
+    user: ""
+    password: ""
+    params: "useUnicode=true&characterEncoding=utf8"
+
+session:
+  ttl-seconds: 60          # how long a QR / code stays valid
+
+login:
+  on-join: true            # show the QR on join to players who have a passkey and are not logged in
+  chat-link: true          # also send a clickable link (for players who cannot scan their own screen)
+
+# Log of logins, registrations, removals and suspicious events (also written to the console).
+# Staff with the permission qrlogin.alerts also get failed logins and suspicious events in chat.
+audit:
+  file: true               # plugins/QrLogin/audit.log (rotated at 1 MB)
+  discord-webhook: ""      # Discord webhook URL, empty = off
+  webhook-events:          # which events go to the webhook
+    - LOGIN_FAILED
+    - SUSPICIOUS
+    - PASSKEY_REMOVED
+    - REGISTER_OK
+
+# Filled automatically on first use. Delete to force a new shared map to be created.
+qr-map-id: -1
